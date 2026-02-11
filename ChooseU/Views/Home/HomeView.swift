@@ -6,63 +6,116 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // New Decision CTA
-                    Button {
-                        showDecisionFlow = true
-                    } label: {
-                        HStack {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title2)
-                            Text("Start New Decision")
-                                .font(.headline)
+            ZStack {
+                Color.white.ignoresSafeArea()
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        // ChooseU Logo
+                        HStack(spacing: 0) {
+                            Text("Choose")
+                                .font(.system(size: 26, weight: .bold))
+                                .foregroundColor(.black)
+                            Text("U")
+                                .font(.system(size: 26, weight: .bold))
+                                .foregroundColor(.chooseuBlue)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Color.accentColor)
-                        .foregroundColor(.white)
-                        .cornerRadius(16)
+                        .padding(.top, 8)
+
+                        // Greeting
+                        Text("Hello, Lauren! What will you decide today?")
+                            .font(.system(size: 28))
+                            .foregroundColor(.black)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        // Start New Decision CTA
+                        Button {
+                            showDecisionFlow = true
+                        } label: {
+                            Text("Start new decision")
+                                .font(.system(size: 28, weight: .bold))
+                                .foregroundColor(.black)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 28)
+                                .background(Color.ctaBlue)
+                                .cornerRadius(28)
+                        }
+
+                        // Recent Decisions
+                        if vm.recentDecisions.isEmpty {
+                            emptyStateCard
+                        } else {
+                            recentDecisionsList
+                        }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, 22)
+                    .padding(.bottom, 100)
+                }
 
-                    // Recent Decisions
-                    if vm.recentDecisions.isEmpty {
-                        VStack(spacing: 16) {
-                            Image(systemName: "tray")
-                                .font(.system(size: 48))
-                                .foregroundColor(.secondary.opacity(0.5))
-                            Text("No decisions yet")
-                                .font(.headline)
-                                .foregroundColor(.secondary)
-                            Text("Start your first decision to see it here.")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary.opacity(0.8))
+                // Floating Action Button
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Button {
+                            showDecisionFlow = true
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.system(size: 24, weight: .semibold))
+                                .foregroundColor(.white)
+                                .frame(width: 64, height: 64)
+                                .background(Color.chooseuBlue)
+                                .clipShape(Circle())
+                                .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
                         }
-                        .padding(.top, 60)
-                    } else {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Recent Decisions")
-                                .font(.headline)
-                                .padding(.horizontal)
-
-                            ForEach(vm.recentDecisions) { decision in
-                                NavigationLink(value: decision) {
-                                    DecisionPreviewCard(decision: decision)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
+                        .padding(.trailing, 24)
+                        .padding(.bottom, 16)
                     }
                 }
-                .padding(.top)
             }
-            .navigationTitle("ChooseU")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Decision.self) { decision in
                 DecisionDetailView(decision: decision)
             }
             .fullScreenCover(isPresented: $showDecisionFlow) {
                 DecisionFlowSheet()
+            }
+        }
+    }
+
+    // MARK: - Empty State
+
+    private var emptyStateCard: some View {
+        ZStack {
+            Image("nature_background")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .opacity(0.2)
+
+            Text("Recent decisions will appear here")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundColor(.textGray)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 200)
+        .clipShape(RoundedRectangle(cornerRadius: 22))
+    }
+
+    // MARK: - Recent Decisions List
+
+    private var recentDecisionsList: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Recent Decisions")
+                .font(.headline)
+                .foregroundColor(.black)
+
+            ForEach(vm.recentDecisions) { decision in
+                NavigationLink(value: decision) {
+                    DecisionPreviewCard(decision: decision)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
